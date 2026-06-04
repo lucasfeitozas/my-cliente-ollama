@@ -1,8 +1,142 @@
-body {
+/* src/index.css */
+:root {
+  --bg-main: #131314;
+  --bg-input: #1e1f20;
+  --bg-user-msg: #282a2d;
+  --text-main: #e3e3e3;
+  --text-muted: #9ca3af;
+  --accent: #4fc3f7;
+  --accent-hover: #81d4fa;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
-  margin: auto;
-  max-width: 38rem;
-  padding: 2rem;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Permite arrastar a janela clicando em qualquer lugar vazio do topo */
+  -webkit-app-region: drag;
+}
+
+/* Área de Mensagens (Estilo Centralizado do Gemini) */
+#chat-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 15%;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.status-badge {
+  color: var(--text-muted);
+  font-size: 14px;
+  border: 1px solid #2a2b2d;
+  padding: 8px 16px;
+  border-radius: 8px;
+  align-self: center;
+}
+
+/* Balões de Mensagem */
+.message {
+  max-width: 80%;
+  line-height: 1.6;
+  font-size: 16px;
+  word-wrap: break-word;
+}
+
+.message.user {
+  align-self: flex-end;
+  background-color: var(--bg-user-msg);
+  padding: 12px 20px;
+  border-radius: 22px;
+  color: #ffffff;
+}
+
+.message.ai {
+  align-self: flex-start;
+  white-space: pre-wrap;
+}
+
+/* Barra de Input Inferior Flutuante */
+.footer-container {
+  padding: 0 15% 32px 15%;
+  background-color: var(--bg-main);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-input);
+  border-radius: 32px;
+  padding: 14px 24px;
+  border: 1px solid #2a2b2d;
+  transition: border-color 0.2s ease;
+}
+
+.input-box:focus-within {
+  border-color: #424345;
+}
+
+textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: white;
+  resize: none;
+  outline: none;
+  font-size: 16px;
+  max-height: 150px;
+  placeholder-color: var(--text-muted);
+}
+
+button {
+  background-color: var(--accent);
+  color: #131314;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 16px;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background-color: var(--accent-hover);
+}
+
+/* Scrollbar minimalista estilo Mac */
+#chat-container::-webkit-scrollbar {
+  width: 8px;
+}
+#chat-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+#chat-container::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 99px;
+}
+
+#chat-container,
+.footer-container,
+button,
+textarea {
+  /* IMPORTANTE: impede que o drag bloqueie cliques nos elementos interativos */
+  -webkit-app-region: no-drag;
+}
+#chat-container {
+  /* Dá um espaço para os botões do Mac não ficarem em cima do conteúdo */
+  padding-top: 60px !important;
 }

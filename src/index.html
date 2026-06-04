@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Gemini Ollama Client</title>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <main id="chat-container">
+      <div class="status-badge">Conectado ao Ollama Local (M2 Otimizado)</div>
+    </main>
+
+    <div class="footer-container">
+      <div class="input-box">
+        <textarea
+          id="user-input"
+          placeholder="Pergunte ao Ollama..."
+          rows="1"
+        ></textarea>
+        <button id="send-btn">Enviar</button>
+      </div>
+    </div>
+
+    <script type="module" src="/renderer.ts"></script>
+  </body>
+</html>

@@ -26,8 +26,51 @@
  * ```
  */
 
-import './index.css';
+import "./index.css";
+import { OllamaWindow } from "./interfaces/ollama-window.interface";
 
-console.log(
-  '👋 This message is being logged by "renderer.ts", included via Vite',
-);
+declare const window: OllamaWindow;
+
+const chatContainer = document.getElementById("chat-container") as HTMLElement;
+const userInput = document.getElementById("user-input") as HTMLTextAreaElement;
+const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
+
+async function handleSend() {
+  const text = userInput.value.trim();
+  if (!text) return;
+  appendMessage(text, "user");
+  userInput.value = "";
+
+  const aiMessageElement = appendMessage("Pensando...", "ai");
+  try {
+    const { response } = await window.ollamaAPI.sendMessage("gemma3:4b", text);
+    aiMessageElement.innerText = response;
+    appendMessage(response, "ai");
+  } catch (error) {
+    aiMessageElement.innerText =
+      "Erro ao conectar ao Ollama local. Verifique a conexão e tente novamente.";
+  }
+}
+
+function appendMessage(message: string, sender: "user" | "ai"): HTMLElement {
+  const messageElement = document.createElement("div");
+  if (sender === "user") {
+    messageElement.className =
+      "self-end bg-[#282a2d] px-5 py-3 rounded-[20px] max-w-[80%] text-white";
+  } else {
+    messageElement.className =
+      "self-start text-[#e3e3e3] max-w-[80%] leading-relaxed whitespace-pre-wrap";
+  }
+  messageElement.innerText = message;
+  chatContainer.appendChild(messageElement);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+  return messageElement;
+}
+
+sendBtn.addEventListener("click", handleSend);
+userInput.addEventListener("keydown", (e: KeyboardEvent) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+});
