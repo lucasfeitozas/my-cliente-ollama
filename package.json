@@ -28,6 +28,7 @@
     "@electron-forge/plugin-fuses": "^7.11.2",
     "@electron-forge/plugin-vite": "^7.11.2",
     "@electron/fuses": "^1.8.0",
+    "@types/dompurify": "^3.0.5",
     "@types/electron-squirrel-startup": "^1.0.2",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
@@ -41,6 +42,8 @@
     "vite": "^8.0.16"
   },
   "dependencies": {
-    "electron-squirrel-startup": "^1.0.1"
+    "dompurify": "^3.4.8",
+    "electron-squirrel-startup": "^1.0.1",
+    "marked": "^18.0.5"
   }
 }

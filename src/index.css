@@ -140,3 +140,79 @@ textarea {
   /* Dá um espaço para os botões do Mac não ficarem em cima do conteúdo */
   padding-top: 60px !important;
 }
+
+/* Container que envelopa a mensagem + o botão (para o botão não flutuar fora) */
+.message-container {
+  position: relative;
+  max-width: 80%;
+}
+.message-container:hover .copy-btn {
+  opacity: 1; /* Mostra o botão no hover */
+}
+
+/* Suas classes originais mantidas */
+.message-user {
+  align-self: flex-end;
+  background-color: #282a2d;
+  padding: 12px 20px;
+  border-radius: 20px;
+  color: #ffffff;
+}
+
+.message-system {
+  align-self: flex-start;
+  color: #e3e3e3;
+  line-height: 1.625;
+}
+
+/* --- Estilização do Markdown dentro da IA (.message-system) --- */
+.message-system p {
+  margin-bottom: 0.75rem;
+}
+.message-system p:last-child {
+  margin-bottom: 0;
+}
+.message-system code {
+  background-color: #1e1e20;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.9em;
+}
+.message-system pre {
+  background-color: #1e1e20;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+.message-system pre code {
+  background-color: transparent;
+  padding: 0;
+}
+
+/* --- Estilo do Botão de Copiar Puro CSS --- */
+.copy-btn {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  opacity: 0; /* Escondido por padrão */
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #ccc;
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.copy-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.copy-btn.copied {
+  background-color: #2e7d32;
+  color: #fff;
+}

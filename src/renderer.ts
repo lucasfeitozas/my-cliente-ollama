@@ -28,6 +28,14 @@
 
 import "./index.css";
 import { OllamaWindow } from "./interfaces/ollama-window.interface";
+import { marked } from "marked";
+import DOMPurify from "dompurify";
+
+// Configuração básica do marked para quebras de linha amigáveis (comum em chats de IA)
+marked.setOptions({
+  breaks: true,
+  gfm: true,
+});
 
 declare const window: OllamaWindow;
 
@@ -44,7 +52,7 @@ async function handleSend() {
   const aiMessageElement = appendMessage("Pensando...", "ai");
   try {
     const { response } = await window.ollamaAPI.sendMessage("gemma3:4b", text);
-    aiMessageElement.innerText = response;
+    // aiMessageElement.innerText = response;
     appendMessage(response, "ai");
   } catch (error) {
     aiMessageElement.innerText =
@@ -53,18 +61,66 @@ async function handleSend() {
 }
 
 function appendMessage(message: string, sender: "user" | "ai"): HTMLElement {
-  const messageElement = document.createElement("div");
-  if (sender === "user") {
-    messageElement.className =
-      "self-end bg-[#282a2d] px-5 py-3 rounded-[20px] max-w-[80%] text-white";
-  } else {
-    messageElement.className =
-      "self-start text-[#e3e3e3] max-w-[80%] leading-relaxed whitespace-pre-wrap";
-  }
-  messageElement.innerText = message;
+  const messageElement = createMessage(message, sender === "user");
   chatContainer.appendChild(messageElement);
   chatContainer.scrollTop = chatContainer.scrollHeight;
   return messageElement;
+}
+
+export function createMessage(
+  content: string,
+  isUser: boolean,
+): HTMLDivElement {
+  // 1. Cria o wrapper necessário para o posicionamento do botão
+  const wrapper = document.createElement("div");
+  wrapper.className = "message-container";
+
+  // Aplica o alinhamento correto no wrapper (flex-start ou flex-end)
+  wrapper.style.alignSelf = isUser ? "flex-end" : "flex-start";
+
+  // 2. Cria o elemento da mensagem com as SUAS classes
+  const messageElement = document.createElement("div");
+
+  if (isUser) {
+    messageElement.className = "message-user";
+    // Usuário envia texto puro (preserva quebras de linha com white-space)
+    messageElement.style.whiteSpace = "pre-wrap";
+    console.log("Conteúdo do usuário:", content);
+    messageElement.textContent = content;
+  } else {
+    messageElement.className = "message-system";
+    // IA renderiza Markdown convertido em HTML seguro
+    const rawHtml = marked.parse(content) as string;
+    console.log("Raw HTML gerado pelo marked:", rawHtml);
+    messageElement.innerHTML = DOMPurify.sanitize(rawHtml);
+  }
+
+  // 3. Cria o botão de copiar genérico
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "copy-btn";
+  copyBtn.innerText = "Copiar";
+
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+
+      copyBtn.innerText = "Copiado!";
+      copyBtn.classList.add("copied");
+
+      setTimeout(() => {
+        copyBtn.innerText = "Copiar";
+        copyBtn.classList.remove("copied");
+      }, 2000);
+    } catch (err) {
+      console.error("Erro ao copiar:", err);
+    }
+  });
+
+  // 4. Monta a árvore de elementos
+  wrapper.appendChild(messageElement);
+  wrapper.appendChild(copyBtn);
+
+  return wrapper;
 }
 
 sendBtn.addEventListener("click", handleSend);
