@@ -92,3 +92,4 @@ typings/
 out/
 
 *.sh
+corrigir-npm.sh
