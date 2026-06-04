@@ -130,3 +130,24 @@ userInput.addEventListener("keydown", (e: KeyboardEvent) => {
     handleSend();
   }
 });
+
+// tratamento textarea
+const textarea = document.getElementById(
+  "user-input",
+) as HTMLTextAreaElement | null;
+
+function autoResize() {
+  if (!textarea) return;
+  textarea.style.height = "auto";
+  textarea.style.height = `${textarea.scrollHeight}px`;
+
+  if (textarea.scrollHeight > 250) {
+    textarea.style.overflowY = "auto";
+  } else {
+    textarea.style.overflowY = "hidden";
+  }
+}
+
+if (textarea) {
+  textarea.addEventListener("input", autoResize);
+}
