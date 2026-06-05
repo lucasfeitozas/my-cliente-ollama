@@ -10,7 +10,34 @@
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
-    "lint": "eslint --ext .ts,.tsx ."
+    "lint": "eslint --ext .ts,.tsx .",
+    "predist": "electron-forge package",
+    "dist": "electron-builder --mac",
+    "predist:dmg": "electron-forge package",
+    "dist:dmg": "electron-builder --mac dmg",
+    "predist:universal": "electron-forge package",
+    "dist:universal": "electron-builder --mac universal"
+  },
+  "build": {
+    "appId": "com.lucasfeitozas.ollamadesktop",
+    "productName": "Ollama Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      ".vite/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.developer-tools"
+    },
+    "dmg": {
+      "sign": false
+    }
   },
   "keywords": [],
   "author": {
@@ -34,6 +61,7 @@
     "@typescript-eslint/parser": "^5.62.0",
     "autoprefixer": "^10.5.0",
     "electron": "42.3.3",
+    "electron-builder": "^26.8.1",
     "eslint": "^8.57.1",
     "eslint-plugin-import": "^2.32.0",
     "postcss": "^8.5.15",

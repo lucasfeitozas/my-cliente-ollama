@@ -93,3 +93,6 @@ out/
 
 *.sh
 corrigir-npm.sh
+
+# dist
+dist/

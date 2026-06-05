@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   root: "src",
   build: {
-    outDir: "../.vite/build/renderer",
+    outDir: "../.vite/renderer/main_window",
     emptyOutDir: true,
   },
 });
