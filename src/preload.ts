@@ -6,8 +6,10 @@ contextBridge.exposeInMainWorld("ollamaAPI", {
   sendMessage: async (
     model: string,
     message: string,
+    baseUrl: string,
   ): Promise<{ response: string }> => {
-    const res = await fetch("http://localhost:11434/api/generate", {
+    const normalizedBaseUrl = baseUrl.trim().replace(/\/+$/, "");
+    const res = await fetch(`${normalizedBaseUrl}/api/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model, prompt: message, stream: false }),
@@ -31,4 +33,7 @@ contextBridge.exposeInMainWorld("ollamaAPI", {
     ),
   deleteConversation: (conversationId: string) =>
     ipcRenderer.invoke("conversations:delete", conversationId),
+  getSettings: () => ipcRenderer.invoke("settings:get"),
+  saveSettings: (settings: { baseUrl: string; model: string }) =>
+    ipcRenderer.invoke("settings:save", settings),
 });

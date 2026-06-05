@@ -26,6 +26,11 @@ type ConversationWithMessages = ConversationSummary & {
   messages: ChatMessage[];
 };
 
+type OllamaSettings = {
+  baseUrl: string;
+  model: string;
+};
+
 type SQLiteDatabase = {
   exec: (sql: string) => void;
   prepare: (sql: string) => {
@@ -37,6 +42,10 @@ type SQLiteDatabase = {
 };
 
 const nodeRequire = createRequire(__filename);
+const defaultSettings: OllamaSettings = {
+  baseUrl: "http://localhost:11434",
+  model: "gemma3:4b",
+};
 let database: SQLiteDatabase | null = null;
 
 function createId(): string {
@@ -77,6 +86,11 @@ function getDatabase(): SQLiteDatabase {
       ON messages(conversation_id, created_at);
     CREATE INDEX IF NOT EXISTS idx_conversations_updated
       ON conversations(updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   return database;
@@ -126,6 +140,43 @@ function createConversation(title = "Nova conversa"): ConversationSummary {
   ).run(id, title, now, now);
 
   return { id, title, createdAt: now, updatedAt: now };
+}
+
+function getSettings(): OllamaSettings {
+  const rows = getDatabase()
+    .prepare(
+      "SELECT key, value FROM settings WHERE key IN ('baseUrl', 'model')",
+    )
+    .all() as { key: keyof OllamaSettings; value: string }[];
+  const savedSettings = rows.reduce<Partial<OllamaSettings>>((acc, row) => {
+    acc[row.key] = row.value;
+    return acc;
+  }, {});
+
+  return {
+    baseUrl: savedSettings.baseUrl || defaultSettings.baseUrl,
+    model: savedSettings.model || defaultSettings.model,
+  };
+}
+
+function normalizeBaseUrl(baseUrl: string): string {
+  return baseUrl.trim().replace(/\/+$/, "");
+}
+
+function saveSettings(settings: OllamaSettings): OllamaSettings {
+  const nextSettings = {
+    baseUrl: normalizeBaseUrl(settings.baseUrl || defaultSettings.baseUrl),
+    model: settings.model.trim() || defaultSettings.model,
+  };
+  const db = getDatabase();
+  const statement = db.prepare(
+    "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  );
+
+  statement.run("baseUrl", nextSettings.baseUrl);
+  statement.run("model", nextSettings.model);
+
+  return nextSettings;
 }
 
 function setupConversationHandlers(): void {
@@ -220,6 +271,11 @@ function setupConversationHandlers(): void {
       .prepare("DELETE FROM conversations WHERE id = ?")
       .run(conversationId);
   });
+
+  ipcMain.handle("settings:get", () => getSettings());
+  ipcMain.handle("settings:save", (_event, settings: OllamaSettings) =>
+    saveSettings(settings),
+  );
 }
 
 const createWindow = () => {
@@ -250,7 +306,7 @@ const createWindow = () => {
     mainWindow.show();
   });
 
-  mainWindow.webContents.openDevTools(); // Comente se não quiser o console abrindo sempre
+  // mainWindow.webContents.openDevTools(); // Comente se não quiser o console abrindo sempre
 };
 
 app.on("ready", () => {

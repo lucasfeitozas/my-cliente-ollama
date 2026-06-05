@@ -17,11 +17,17 @@ export interface ConversationWithMessages extends ConversationSummary {
   messages: ChatMessage[];
 }
 
+export interface OllamaSettings {
+  baseUrl: string;
+  model: string;
+}
+
 export interface OllamaWindow {
   ollamaAPI: {
     sendMessage: (
       model: string,
       message: string,
+      baseUrl: string,
     ) => Promise<{ response: string }>;
     listConversations: () => Promise<ConversationSummary[]>;
     createConversation: () => Promise<ConversationSummary>;
@@ -34,5 +40,7 @@ export interface OllamaWindow {
       content: string,
     ) => Promise<ChatMessage>;
     deleteConversation: (conversationId: string) => Promise<void>;
+    getSettings: () => Promise<OllamaSettings>;
+    saveSettings: (settings: OllamaSettings) => Promise<OllamaSettings>;
   };
 }

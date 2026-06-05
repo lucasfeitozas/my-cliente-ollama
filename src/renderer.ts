@@ -30,6 +30,7 @@ import "./index.css";
 import {
   ChatMessage,
   ConversationSummary,
+  OllamaSettings,
   OllamaWindow,
 } from "./interfaces/ollama-window.interface";
 import { marked } from "marked";
@@ -47,13 +48,44 @@ const chatContainer = document.getElementById("chat-container") as HTMLElement;
 const userInput = document.getElementById("user-input") as HTMLTextAreaElement;
 const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
 const newChatBtn = document.getElementById("new-chat-btn") as HTMLButtonElement;
+const sidebarToggleBtn = document.getElementById(
+  "sidebar-toggle-btn",
+) as HTMLButtonElement;
 const conversationList = document.getElementById(
   "conversation-list",
 ) as HTMLElement;
+const settingsBtn = document.getElementById("settings-btn") as HTMLButtonElement;
+const settingsModal = document.getElementById(
+  "settings-modal",
+) as HTMLDivElement;
+const settingsForm = document.getElementById(
+  "settings-form",
+) as HTMLFormElement;
+const settingsCloseBtn = document.getElementById(
+  "settings-close-btn",
+) as HTMLButtonElement;
+const settingsCancelBtn = document.getElementById(
+  "settings-cancel-btn",
+) as HTMLButtonElement;
+const ollamaBaseUrlInput = document.getElementById(
+  "ollama-base-url",
+) as HTMLInputElement;
+const ollamaModelInput = document.getElementById(
+  "ollama-model",
+) as HTMLInputElement;
+const ollamaModelDefaults = document.getElementById(
+  "ollama-model-defaults",
+) as HTMLDataListElement;
 
 let activeConversationId: string | null = null;
 let conversations: ConversationSummary[] = [];
+let ollamaSettings: OllamaSettings = {
+  baseUrl: "http://localhost:11434",
+  model: "gemma3:4b",
+};
 let isSending = false;
+let isSidebarCollapsed = false;
+const defaultModelOptions = ["gemma3:4b", "qwen2.5-coder:1.5b"];
 
 async function handleSend() {
   const text = userInput.value.trim();
@@ -71,7 +103,11 @@ async function handleSend() {
 
   const aiMessageElement = appendMessage("Pensando...", "ai");
   try {
-    const { response } = await window.ollamaAPI.sendMessage("gemma3:4b", text);
+    const { response } = await window.ollamaAPI.sendMessage(
+      ollamaSettings.model,
+      text,
+      ollamaSettings.baseUrl,
+    );
     replaceMessageContent(aiMessageElement, response, false);
     await window.ollamaAPI.addMessage(conversation.id, "ai", response);
     await refreshConversationList(conversation.id);
@@ -270,6 +306,61 @@ function clearChat(): void {
   chatContainer.innerHTML = "";
 }
 
+function toggleSidebar(): void {
+  isSidebarCollapsed = !isSidebarCollapsed;
+  document.body.classList.toggle("sidebar-collapsed", isSidebarCollapsed);
+  sidebarToggleBtn.textContent = isSidebarCollapsed ? "›" : "‹";
+  sidebarToggleBtn.title = isSidebarCollapsed
+    ? "Expandir menu lateral"
+    : "Recolher menu lateral";
+  sidebarToggleBtn.setAttribute("aria-label", sidebarToggleBtn.title);
+}
+
+function openSettings(): void {
+  syncModelOptions(ollamaSettings.model);
+  ollamaBaseUrlInput.value = ollamaSettings.baseUrl;
+  ollamaModelInput.value = ollamaSettings.model;
+  settingsModal.classList.remove("hidden");
+  ollamaBaseUrlInput.focus();
+}
+
+function closeSettings(): void {
+  settingsModal.classList.add("hidden");
+}
+
+async function saveSettings(event: SubmitEvent): Promise<void> {
+  event.preventDefault();
+
+  ollamaSettings = await window.ollamaAPI.saveSettings({
+    baseUrl: ollamaBaseUrlInput.value,
+    model: ollamaModelInput.value,
+  });
+  closeSettings();
+  userInput.focus();
+}
+
+async function bootstrapSettings(): Promise<void> {
+  ollamaSettings = await window.ollamaAPI.getSettings();
+  syncModelOptions(ollamaSettings.model);
+}
+
+function syncModelOptions(activeModel: string): void {
+  const normalizedActiveModel = activeModel.trim();
+
+  ollamaModelDefaults.innerHTML = "";
+
+  const options = new Set([
+    ...defaultModelOptions,
+    ...(normalizedActiveModel ? [normalizedActiveModel] : []),
+  ]);
+
+  options.forEach((model) => {
+    const option = document.createElement("option");
+    option.value = model;
+    ollamaModelDefaults.appendChild(option);
+  });
+}
+
 async function bootstrapConversations(): Promise<void> {
   await refreshConversationList();
 
@@ -282,6 +373,20 @@ async function bootstrapConversations(): Promise<void> {
 
 sendBtn.addEventListener("click", handleSend);
 newChatBtn.addEventListener("click", () => createNewConversation());
+sidebarToggleBtn.addEventListener("click", toggleSidebar);
+settingsBtn.addEventListener("click", openSettings);
+settingsCloseBtn.addEventListener("click", closeSettings);
+settingsCancelBtn.addEventListener("click", closeSettings);
+settingsForm.addEventListener("submit", (event) => {
+  saveSettings(event).catch((error) => {
+    console.error("Erro ao salvar configurações:", error);
+  });
+});
+settingsModal.addEventListener("click", (event) => {
+  if (event.target === settingsModal) {
+    closeSettings();
+  }
+});
 userInput.addEventListener("keydown", (e: KeyboardEvent) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -310,8 +415,8 @@ if (textarea) {
   textarea.addEventListener("input", autoResize);
 }
 
-bootstrapConversations().catch((error) => {
+Promise.all([bootstrapSettings(), bootstrapConversations()]).catch((error) => {
   console.error("Erro ao carregar conversas:", error);
   chatContainer.innerHTML =
-    '<div class="status-badge">Nao foi possivel carregar as conversas locais.</div>';
+    '<div class="status-badge">Nao foi possivel carregar as configuracoes locais.</div>';
 });

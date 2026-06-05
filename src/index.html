@@ -7,11 +7,25 @@
   </head>
   <body>
     <aside id="conversation-sidebar">
-      <button id="new-chat-btn" type="button">Nova conversa</button>
+      <div id="sidebar-header">
+        <button id="new-chat-btn" type="button">Nova conversa</button>
+        <button
+          id="sidebar-toggle-btn"
+          type="button"
+          aria-label="Recolher menu lateral"
+          title="Recolher menu lateral"
+        >
+          ‹
+        </button>
+      </div>
       <div id="conversation-list" aria-label="Conversas salvas"></div>
     </aside>
 
     <section id="app-shell">
+      <header id="app-toolbar">
+        <button id="settings-btn" type="button">Configurações</button>
+      </header>
+
       <main id="chat-container">
         <div class="status-badge">Conectado ao Ollama Local (M2 Otimizado)</div>
       </main>
@@ -27,6 +41,52 @@
         </div>
       </div>
     </section>
+
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <form id="settings-form" class="settings-dialog">
+        <div class="settings-header">
+          <h2 id="settings-title">Configurações</h2>
+          <button id="settings-close-btn" class="icon-button" type="button" aria-label="Fechar configurações">×</button>
+        </div>
+
+        <label class="settings-field" for="ollama-base-url">
+          <span>URL do Ollama</span>
+          <input
+            id="ollama-base-url"
+            name="baseUrl"
+            type="url"
+            list="ollama-url-defaults"
+            placeholder="http://localhost:11434"
+            required
+          />
+        </label>
+
+        <label class="settings-field" for="ollama-model">
+          <span>Modelo</span>
+          <input
+            id="ollama-model"
+            name="model"
+            type="text"
+            list="ollama-model-defaults"
+            placeholder="gemma3:4b"
+            required
+          />
+        </label>
+
+        <datalist id="ollama-url-defaults">
+          <option value="http://localhost:11434"></option>
+        </datalist>
+        <datalist id="ollama-model-defaults">
+          <option value="gemma3:4b"></option>
+          <option value="qwen2.5-coder:1.5b"></option>
+        </datalist>
+
+        <div class="settings-actions">
+          <button id="settings-cancel-btn" class="secondary-button" type="button">Cancelar</button>
+          <button type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
 
     <script type="module" src="/renderer.ts"></script>
   </body>

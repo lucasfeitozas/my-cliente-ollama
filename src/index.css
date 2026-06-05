@@ -39,7 +39,17 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  transition:
+    width 0.2s ease,
+    min-width 0.2s ease,
+    padding 0.2s ease;
   -webkit-app-region: no-drag;
+}
+
+#sidebar-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  gap: 8px;
 }
 
 #new-chat-btn {
@@ -52,8 +62,40 @@ body {
   color: var(--text-main);
 }
 
-#new-chat-btn:hover {
+#sidebar-toggle-btn {
+  width: 36px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  background-color: #242629;
+  color: var(--text-main);
+  font-size: 24px;
+  line-height: 1;
+}
+
+#new-chat-btn:hover,
+#sidebar-toggle-btn:hover {
   background-color: #303236;
+}
+
+body.sidebar-collapsed #conversation-sidebar {
+  width: 60px;
+  min-width: 60px;
+  padding: 64px 10px 16px;
+}
+
+body.sidebar-collapsed #sidebar-header {
+  display: flex;
+}
+
+body.sidebar-collapsed #new-chat-btn,
+body.sidebar-collapsed #conversation-list {
+  display: none;
+}
+
+body.sidebar-collapsed #sidebar-toggle-btn {
+  width: 40px;
 }
 
 #conversation-list {
@@ -118,6 +160,27 @@ body {
   flex: 1;
   min-width: 0;
   flex-direction: column;
+}
+
+#app-toolbar {
+  height: 52px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 12px 24px 0;
+  -webkit-app-region: no-drag;
+}
+
+#settings-btn {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background-color: #242629;
+  color: var(--text-main);
+}
+
+#settings-btn:hover {
+  background-color: #303236;
 }
 
 /* Área de Mensagens (Estilo Centralizado do Gemini) */
@@ -244,6 +307,104 @@ textarea,
 #chat-container {
   /* Dá um espaço para os botões do Mac não ficarem em cima do conteúdo */
   padding-top: 60px !important;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.55);
+  -webkit-app-region: no-drag;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.settings-dialog {
+  width: min(460px, calc(100vw - 32px));
+  border: 1px solid #303236;
+  border-radius: 8px;
+  background-color: #171819;
+  padding: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.settings-header h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  background-color: #282a2d;
+  color: var(--text-main);
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.settings-field input {
+  width: 100%;
+  border: 1px solid #303236;
+  border-radius: 8px;
+  outline: none;
+  background-color: #202124;
+  color: var(--text-main);
+  padding: 12px 14px;
+  font-size: 15px;
+}
+
+.settings-field input:focus {
+  border-color: var(--accent);
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.settings-actions button {
+  margin: 0;
+  border-radius: 8px;
+}
+
+.secondary-button {
+  background-color: #282a2d;
+  color: var(--text-main);
+}
+
+.secondary-button:hover {
+  background-color: #34363a;
 }
 
 /* Container que envelopa a mensagem + o botão (para o botão não flutuar fora) */
