@@ -27,7 +27,11 @@
  */
 
 import "./index.css";
-import { OllamaWindow } from "./interfaces/ollama-window.interface";
+import {
+  ChatMessage,
+  ConversationSummary,
+  OllamaWindow,
+} from "./interfaces/ollama-window.interface";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 
@@ -42,21 +46,44 @@ declare const window: OllamaWindow;
 const chatContainer = document.getElementById("chat-container") as HTMLElement;
 const userInput = document.getElementById("user-input") as HTMLTextAreaElement;
 const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
+const newChatBtn = document.getElementById("new-chat-btn") as HTMLButtonElement;
+const conversationList = document.getElementById(
+  "conversation-list",
+) as HTMLElement;
+
+let activeConversationId: string | null = null;
+let conversations: ConversationSummary[] = [];
+let isSending = false;
 
 async function handleSend() {
   const text = userInput.value.trim();
-  if (!text) return;
+  if (!text || isSending) return;
+
+  const conversation = await ensureActiveConversation();
+  isSending = true;
+  sendBtn.disabled = true;
+
   appendMessage(text, "user");
   userInput.value = "";
+  autoResize();
+  await window.ollamaAPI.addMessage(conversation.id, "user", text);
+  await refreshConversationList(conversation.id);
 
   const aiMessageElement = appendMessage("Pensando...", "ai");
   try {
     const { response } = await window.ollamaAPI.sendMessage("gemma3:4b", text);
-    // aiMessageElement.innerText = response;
-    appendMessage(response, "ai");
+    replaceMessageContent(aiMessageElement, response, false);
+    await window.ollamaAPI.addMessage(conversation.id, "ai", response);
+    await refreshConversationList(conversation.id);
   } catch (error) {
-    aiMessageElement.innerText =
-      "Erro ao conectar ao Ollama local. Verifique a conexão e tente novamente.";
+    const errorMessage =
+      "Erro ao conectar ao Ollama local. Verifique a conexao e tente novamente.";
+    replaceMessageContent(aiMessageElement, errorMessage, false);
+    await window.ollamaAPI.addMessage(conversation.id, "ai", errorMessage);
+  } finally {
+    isSending = false;
+    sendBtn.disabled = false;
+    userInput.focus();
   }
 }
 
@@ -65,6 +92,30 @@ function appendMessage(message: string, sender: "user" | "ai"): HTMLElement {
   chatContainer.appendChild(messageElement);
   chatContainer.scrollTop = chatContainer.scrollHeight;
   return messageElement;
+}
+
+function replaceMessageContent(
+  wrapper: HTMLElement,
+  content: string,
+  isUser: boolean,
+): void {
+  const messageElement = wrapper.firstElementChild as HTMLElement | null;
+  const copyBtn = wrapper.querySelector(".copy-btn") as HTMLButtonElement | null;
+
+  if (!messageElement) return;
+
+  if (isUser) {
+    messageElement.textContent = content;
+  } else {
+    const rawHtml = marked.parse(content) as string;
+    messageElement.innerHTML = DOMPurify.sanitize(rawHtml);
+  }
+
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      await copyMessage(content, copyBtn);
+    };
+  }
 }
 
 export function createMessage(
@@ -85,13 +136,11 @@ export function createMessage(
     messageElement.className = "message-user";
     // Usuário envia texto puro (preserva quebras de linha com white-space)
     messageElement.style.whiteSpace = "pre-wrap";
-    console.log("Conteúdo do usuário:", content);
     messageElement.textContent = content;
   } else {
     messageElement.className = "message-system";
     // IA renderiza Markdown convertido em HTML seguro
     const rawHtml = marked.parse(content) as string;
-    console.log("Raw HTML gerado pelo marked:", rawHtml);
     messageElement.innerHTML = DOMPurify.sanitize(rawHtml);
   }
 
@@ -100,21 +149,7 @@ export function createMessage(
   copyBtn.className = "copy-btn";
   copyBtn.innerText = "Copiar";
 
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(content);
-
-      copyBtn.innerText = "Copiado!";
-      copyBtn.classList.add("copied");
-
-      setTimeout(() => {
-        copyBtn.innerText = "Copiar";
-        copyBtn.classList.remove("copied");
-      }, 2000);
-    } catch (err) {
-      console.error("Erro ao copiar:", err);
-    }
-  });
+  copyBtn.onclick = () => copyMessage(content, copyBtn);
 
   // 4. Monta a árvore de elementos
   wrapper.appendChild(messageElement);
@@ -123,7 +158,130 @@ export function createMessage(
   return wrapper;
 }
 
+async function copyMessage(
+  content: string,
+  copyBtn: HTMLButtonElement,
+): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(content);
+
+    copyBtn.innerText = "Copiado!";
+    copyBtn.classList.add("copied");
+
+    setTimeout(() => {
+      copyBtn.innerText = "Copiar";
+      copyBtn.classList.remove("copied");
+    }, 2000);
+  } catch (err) {
+    console.error("Erro ao copiar:", err);
+  }
+}
+
+async function ensureActiveConversation(): Promise<ConversationSummary> {
+  if (activeConversationId) {
+    const existing = conversations.find(
+      (conversation) => conversation.id === activeConversationId,
+    );
+
+    if (existing) {
+      return existing;
+    }
+  }
+
+  return createNewConversation();
+}
+
+async function createNewConversation(): Promise<ConversationSummary> {
+  const conversation = await window.ollamaAPI.createConversation();
+  activeConversationId = conversation.id;
+  clearChat();
+  await refreshConversationList(conversation.id);
+  userInput.focus();
+  return conversation;
+}
+
+async function refreshConversationList(activeId = activeConversationId) {
+  conversations = await window.ollamaAPI.listConversations();
+  conversationList.innerHTML = "";
+
+  conversations.forEach((conversation) => {
+    const item = document.createElement("div");
+    item.className = "conversation-item";
+    if (conversation.id === activeId) {
+      item.classList.add("active");
+    }
+
+    const openButton = document.createElement("button");
+    openButton.className = "conversation-open-btn";
+    openButton.type = "button";
+    openButton.textContent = conversation.title;
+    openButton.title = conversation.title;
+    openButton.addEventListener("click", () => loadConversation(conversation.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "conversation-delete-btn";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Excluir";
+    deleteButton.title = "Excluir conversa";
+    deleteButton.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      await deleteConversation(conversation.id);
+    });
+
+    item.appendChild(openButton);
+    item.appendChild(deleteButton);
+    conversationList.appendChild(item);
+  });
+}
+
+async function loadConversation(conversationId: string): Promise<void> {
+  const conversation = await window.ollamaAPI.getConversation(conversationId);
+  if (!conversation) return;
+
+  activeConversationId = conversation.id;
+  clearChat();
+  conversation.messages.forEach(renderStoredMessage);
+  await refreshConversationList(conversation.id);
+}
+
+function renderStoredMessage(message: ChatMessage): void {
+  appendMessage(message.content, message.sender);
+}
+
+async function deleteConversation(conversationId: string): Promise<void> {
+  const shouldDelete = confirm("Excluir esta conversa?");
+  if (!shouldDelete) return;
+
+  await window.ollamaAPI.deleteConversation(conversationId);
+
+  if (conversationId === activeConversationId) {
+    activeConversationId = null;
+    clearChat();
+  }
+
+  await refreshConversationList();
+
+  if (!activeConversationId && conversations.length > 0) {
+    await loadConversation(conversations[0].id);
+  }
+}
+
+function clearChat(): void {
+  chatContainer.innerHTML = "";
+}
+
+async function bootstrapConversations(): Promise<void> {
+  await refreshConversationList();
+
+  if (conversations.length > 0) {
+    await loadConversation(conversations[0].id);
+  } else {
+    await createNewConversation();
+  }
+}
+
 sendBtn.addEventListener("click", handleSend);
+newChatBtn.addEventListener("click", () => createNewConversation());
 userInput.addEventListener("keydown", (e: KeyboardEvent) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
@@ -151,3 +309,9 @@ function autoResize() {
 if (textarea) {
   textarea.addEventListener("input", autoResize);
 }
+
+bootstrapConversations().catch((error) => {
+  console.error("Erro ao carregar conversas:", error);
+  chatContainer.innerHTML =
+    '<div class="status-badge">Nao foi possivel carregar as conversas locais.</div>';
+});

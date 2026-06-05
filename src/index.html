@@ -6,20 +6,27 @@
     <link rel="stylesheet" href="/index.css" />
   </head>
   <body>
-    <main id="chat-container">
-      <div class="status-badge">Conectado ao Ollama Local (M2 Otimizado)</div>
-    </main>
+    <aside id="conversation-sidebar">
+      <button id="new-chat-btn" type="button">Nova conversa</button>
+      <div id="conversation-list" aria-label="Conversas salvas"></div>
+    </aside>
 
-    <div class="footer-container">
-      <div class="input-box">
-        <textarea
-          id="user-input"
-          placeholder="Pergunte ao Ollama..."
-          rows="1"
-        ></textarea>
-        <button id="send-btn">Enviar</button>
+    <section id="app-shell">
+      <main id="chat-container">
+        <div class="status-badge">Conectado ao Ollama Local (M2 Otimizado)</div>
+      </main>
+
+      <div class="footer-container">
+        <div class="input-box">
+          <textarea
+            id="user-input"
+            placeholder="Pergunte ao Ollama..."
+            rows="1"
+          ></textarea>
+          <button id="send-btn" type="button">Enviar</button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <script type="module" src="/renderer.ts"></script>
   </body>

@@ -1,6 +1,6 @@
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
-import { contextBridge } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("ollamaAPI", {
   sendMessage: async (
@@ -14,4 +14,21 @@ contextBridge.exposeInMainWorld("ollamaAPI", {
     });
     return res.json();
   },
+  listConversations: () => ipcRenderer.invoke("conversations:list"),
+  createConversation: () => ipcRenderer.invoke("conversations:create"),
+  getConversation: (conversationId: string) =>
+    ipcRenderer.invoke("conversations:get", conversationId),
+  addMessage: (
+    conversationId: string,
+    sender: "user" | "ai",
+    content: string,
+  ) =>
+    ipcRenderer.invoke(
+      "conversations:add-message",
+      conversationId,
+      sender,
+      content,
+    ),
+  deleteConversation: (conversationId: string) =>
+    ipcRenderer.invoke("conversations:delete", conversationId),
 });
