@@ -1,31 +1,3 @@
-/**
- * This file will automatically be loaded by vite and run in the "renderer" context.
- * To learn more about the differences between the "main" and the "renderer" context in
- * Electron, visit:
- *
- * https://electronjs.org/docs/tutorial/process-model
- *
- * By default, Node.js integration in this file is disabled. When enabling Node.js integration
- * in a renderer process, please be aware of potential security implications. You can read
- * more about security risks here:
- *
- * https://electronjs.org/docs/tutorial/security
- *
- * To enable Node.js integration in this file, open up `main.ts` and enable the `nodeIntegration`
- * flag:
- *
- * ```
- *  // Create the browser window.
- *  mainWindow = new BrowserWindow({
- *    width: 800,
- *    height: 600,
- *    webPreferences: {
- *      nodeIntegration: true
- *    }
- *  });
- * ```
- */
-
 import "./index.css";
 import {
   ChatMessage,
@@ -54,7 +26,9 @@ const sidebarToggleBtn = document.getElementById(
 const conversationList = document.getElementById(
   "conversation-list",
 ) as HTMLElement;
-const settingsBtn = document.getElementById("settings-btn") as HTMLButtonElement;
+const settingsBtn = document.getElementById(
+  "settings-btn",
+) as HTMLButtonElement;
 const settingsModal = document.getElementById(
   "settings-modal",
 ) as HTMLDivElement;
@@ -85,7 +59,7 @@ let ollamaSettings: OllamaSettings = {
 };
 let isSending = false;
 let isSidebarCollapsed = false;
-const defaultModelOptions = ["gemma3:4b", "qwen2.5-coder:1.5b"];
+const defaultModelOptions = ["gemma3:4b", "qwen2.5-coder:3b"];
 
 async function handleSend() {
   const text = userInput.value.trim();
@@ -136,7 +110,9 @@ function replaceMessageContent(
   isUser: boolean,
 ): void {
   const messageElement = wrapper.firstElementChild as HTMLElement | null;
-  const copyBtn = wrapper.querySelector(".copy-btn") as HTMLButtonElement | null;
+  const copyBtn = wrapper.querySelector(
+    ".copy-btn",
+  ) as HTMLButtonElement | null;
 
   if (!messageElement) return;
 
@@ -252,7 +228,9 @@ async function refreshConversationList(activeId = activeConversationId) {
     openButton.type = "button";
     openButton.textContent = conversation.title;
     openButton.title = conversation.title;
-    openButton.addEventListener("click", () => loadConversation(conversation.id));
+    openButton.addEventListener("click", () =>
+      loadConversation(conversation.id),
+    );
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "conversation-delete-btn";

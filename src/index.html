@@ -42,11 +42,24 @@
       </div>
     </section>
 
-    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div
+      id="settings-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
       <form id="settings-form" class="settings-dialog">
         <div class="settings-header">
           <h2 id="settings-title">Configurações</h2>
-          <button id="settings-close-btn" class="icon-button" type="button" aria-label="Fechar configurações">×</button>
+          <button
+            id="settings-close-btn"
+            class="icon-button"
+            type="button"
+            aria-label="Fechar configurações"
+          >
+            ×
+          </button>
         </div>
 
         <label class="settings-field" for="ollama-base-url">
@@ -78,11 +91,17 @@
         </datalist>
         <datalist id="ollama-model-defaults">
           <option value="gemma3:4b"></option>
-          <option value="qwen2.5-coder:1.5b"></option>
+          <option value="qwen2.5-coder:3b"></option>
         </datalist>
 
         <div class="settings-actions">
-          <button id="settings-cancel-btn" class="secondary-button" type="button">Cancelar</button>
+          <button
+            id="settings-cancel-btn"
+            class="secondary-button"
+            type="button"
+          >
+            Cancelar
+          </button>
           <button type="submit">Salvar</button>
         </div>
       </form>
