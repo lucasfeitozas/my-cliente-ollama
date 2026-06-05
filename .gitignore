@@ -96,3 +96,4 @@ corrigir-npm.sh
 
 # dist
 dist/
+.DS_Store
