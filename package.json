@@ -26,10 +26,13 @@
     },
     "files": [
       ".vite/**/*",
+      "assets/**/*",
       "node_modules/**/*",
       "package.json"
     ],
+    "icon": "assets/icon.icns",
     "mac": {
+      "icon": "assets/icon.icns",
       "target": [
         "dmg"
       ],

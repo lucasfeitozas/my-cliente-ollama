@@ -20,6 +20,7 @@ export interface ConversationWithMessages extends ConversationSummary {
 export interface OllamaSettings {
   baseUrl: string;
   model: string;
+  theme: "dark" | "light";
 }
 
 export interface OllamaWindow {

@@ -50,12 +50,14 @@ const ollamaModelInput = document.getElementById(
 const ollamaModelDefaults = document.getElementById(
   "ollama-model-defaults",
 ) as HTMLDataListElement;
+const themeToggle = document.getElementById("theme-toggle") as HTMLInputElement;
 
 let activeConversationId: string | null = null;
 let conversations: ConversationSummary[] = [];
 let ollamaSettings: OllamaSettings = {
   baseUrl: "http://localhost:11434",
   model: "gemma3:4b",
+  theme: "dark",
 };
 let isSending = false;
 let isSidebarCollapsed = false;
@@ -298,11 +300,13 @@ function openSettings(): void {
   syncModelOptions(ollamaSettings.model);
   ollamaBaseUrlInput.value = ollamaSettings.baseUrl;
   ollamaModelInput.value = ollamaSettings.model;
+  updateThemeToggle();
   settingsModal.classList.remove("hidden");
   ollamaBaseUrlInput.focus();
 }
 
 function closeSettings(): void {
+  applyTheme(ollamaSettings.theme);
   settingsModal.classList.add("hidden");
 }
 
@@ -312,14 +316,26 @@ async function saveSettings(event: SubmitEvent): Promise<void> {
   ollamaSettings = await window.ollamaAPI.saveSettings({
     baseUrl: ollamaBaseUrlInput.value,
     model: ollamaModelInput.value,
+    theme: themeToggle.checked ? "light" : "dark",
   });
+  applyTheme(ollamaSettings.theme);
   closeSettings();
   userInput.focus();
 }
 
 async function bootstrapSettings(): Promise<void> {
   ollamaSettings = await window.ollamaAPI.getSettings();
+  applyTheme(ollamaSettings.theme);
+  updateThemeToggle();
   syncModelOptions(ollamaSettings.model);
+}
+
+function applyTheme(theme: OllamaSettings["theme"]): void {
+  document.body.classList.toggle("theme-light", theme === "light");
+}
+
+function updateThemeToggle(): void {
+  themeToggle.checked = ollamaSettings.theme === "light";
 }
 
 function syncModelOptions(activeModel: string): void {
@@ -355,6 +371,9 @@ sidebarToggleBtn.addEventListener("click", toggleSidebar);
 settingsBtn.addEventListener("click", openSettings);
 settingsCloseBtn.addEventListener("click", closeSettings);
 settingsCancelBtn.addEventListener("click", closeSettings);
+themeToggle.addEventListener("change", () => {
+  applyTheme(themeToggle.checked ? "light" : "dark");
+});
 settingsForm.addEventListener("submit", (event) => {
   saveSettings(event).catch((error) => {
     console.error("Erro ao salvar configurações:", error);

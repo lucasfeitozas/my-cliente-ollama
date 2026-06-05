@@ -29,6 +29,7 @@ type ConversationWithMessages = ConversationSummary & {
 type OllamaSettings = {
   baseUrl: string;
   model: string;
+  theme: "dark" | "light";
 };
 
 type SQLiteDatabase = {
@@ -45,6 +46,7 @@ const nodeRequire = createRequire(__filename);
 const defaultSettings: OllamaSettings = {
   baseUrl: "http://localhost:11434",
   model: "gemma3:4b",
+  theme: "dark",
 };
 let database: SQLiteDatabase | null = null;
 
@@ -145,7 +147,7 @@ function createConversation(title = "Nova conversa"): ConversationSummary {
 function getSettings(): OllamaSettings {
   const rows = getDatabase()
     .prepare(
-      "SELECT key, value FROM settings WHERE key IN ('baseUrl', 'model')",
+      "SELECT key, value FROM settings WHERE key IN ('baseUrl', 'model', 'theme')",
     )
     .all() as { key: keyof OllamaSettings; value: string }[];
   const savedSettings = rows.reduce<Partial<OllamaSettings>>((acc, row) => {
@@ -156,6 +158,10 @@ function getSettings(): OllamaSettings {
   return {
     baseUrl: savedSettings.baseUrl || defaultSettings.baseUrl,
     model: savedSettings.model || defaultSettings.model,
+    theme:
+      savedSettings.theme === "light" || savedSettings.theme === "dark"
+        ? savedSettings.theme
+        : defaultSettings.theme,
   };
 }
 
@@ -167,6 +173,7 @@ function saveSettings(settings: OllamaSettings): OllamaSettings {
   const nextSettings = {
     baseUrl: normalizeBaseUrl(settings.baseUrl || defaultSettings.baseUrl),
     model: settings.model.trim() || defaultSettings.model,
+    theme: settings.theme === "light" ? "light" : "dark",
   };
   const db = getDatabase();
   const statement = db.prepare(
@@ -175,6 +182,7 @@ function saveSettings(settings: OllamaSettings): OllamaSettings {
 
   statement.run("baseUrl", nextSettings.baseUrl);
   statement.run("model", nextSettings.model);
+  statement.run("theme", nextSettings.theme);
 
   return nextSettings;
 }
